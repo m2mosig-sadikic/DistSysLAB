@@ -1,0 +1,8 @@
+[Process 0] [Time 1763401787077236398] Lock taken
+[Process 0] [Time 1763401788080027511] Lock released
+[Process 1] [Time 1763401788091075924] Lock taken
+[Process 1] [Time 1763401789093664537] Lock released
+[Process 2] [Time 1763401789101247842] Lock taken
+[Process 2] [Time 1763401790103967920] Lock released
+[Process 0] [Time 1763401790111871543] Lock taken
+[Process 0] [Time 1763401791114854626] Lock released
