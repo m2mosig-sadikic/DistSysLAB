@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+import sys
+import socket
+import json
+import time
+
+BASE_PORT = 12000
+BUFFER_SIZE = 1024
+
+
+class BacharProcess:
+    def __init__(self, pid, n, filename):
+        self.pid = int(pid)
+        self.n = int(n)
+        self.filename = filename
+
+        self.f = (self.n - 1) // 3
+
+        self.echo_counts = {}
+        self.vote_counts = {}
+
+        self.received_propose = {}
+        self.sent_echo = {}
+        self.sent_vote = {}
+        self.delivered = {}
+
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.address = ('localhost', BASE_PORT + self.pid)
+        self.sock.bind(self.address)
+
+    def log(self, message):
+        sys.stderr.write(f"[Process {self.pid}] {message}\n")
+
+    def broadcast(self, msg_type, val):
+        msg = json.dumps({
+            "type": msg_type,
+            "val": val,
+            "sender": self.pid
+        }).encode('utf-8')
+
+        for i in range(self.n):
+            target_addr = ('localhost', BASE_PORT + i)
+            self.sock.sendto(msg, target_addr)
+
+    def send_to(self, target_pid, msg_type, val):
+        msg = json.dumps({
+            "type": msg_type,
+            "val": val,
+            "sender": self.pid
+        }).encode('utf-8')
+
+        target_addr = ('localhost', BASE_PORT + int(target_pid))
+        self.sock.sendto(msg, target_addr)
+
+    def parse_input_and_start(self):
+        try:
+            with open(self.filename, 'r') as f:
+                lines = f.readlines()
+
+            current_target_id = 0
+
+            for line in lines[1:]:
+                parts = line.strip().split()
+                if len(parts) >= 3 and parts[0] == "BCAST":
+                    val = int(parts[1])
+                    count = int(parts[2])
+
+                    for _ in range(count):
+                        if current_target_id < self.n:
+                            self.send_to(current_target_id, "PROPOSE", val)
+                            current_target_id += 1
+
+        except Exception as e:
+            self.log(f"Error parsing file: {e}")
+
+    def run(self):
+        if self.pid == 0:
+            time.sleep(0.1)
+            self.start_time = time.perf_counter()
+            self.parse_input_and_start()
+
+        while True:
+            try:
+                data, addr = self.sock.recvfrom(BUFFER_SIZE)
+                msg = json.loads(data.decode('utf-8'))
+
+                m_type = msg.get("type")
+                val = msg.get("val")
+                sender = msg.get("sender")
+
+                if m_type == "PROPOSE":
+                    if val not in self.received_propose:
+                        self.received_propose[val] = True
+
+                    if val not in self.sent_echo:
+                        self.broadcast("ECHO", val)
+                        self.sent_echo[val] = True
+
+                elif m_type == "ECHO":
+                    if val not in self.echo_counts:
+                        self.echo_counts[val] = set()
+
+                    self.echo_counts[val].add(sender)
+
+                    if len(self.echo_counts[val]) >= (self.n - self.f):
+                        if val not in self.sent_vote:
+                            self.broadcast("VOTE", val)
+                            self.sent_vote[val] = True
+
+                elif m_type == "VOTE":
+                    if val not in self.vote_counts:
+                        self.vote_counts[val] = set()
+
+                    self.vote_counts[val].add(sender)
+                    count = len(self.vote_counts[val])
+
+                    if count >= (self.f + 1):
+                        if val not in self.sent_vote:
+                            self.broadcast("VOTE", val)
+                            self.sent_vote[val] = True
+
+                    if count >= (self.n - self.f):
+                        if val not in self.delivered:
+                            if self.pid == 0 and hasattr(self, 'start_time'):
+                                end_time = time.perf_counter()
+                                latency = (end_time - self.start_time) * 1000
+                                try:
+                                    with open("latency.txt", "w") as f:
+                                        f.write(str(latency))
+                                except:
+                                    pass
+
+                            print(f"[Process {self.pid}] DELIVERED {val}")
+                            sys.stdout.flush()
+                            self.delivered[val] = True
+                            sys.exit(0)
+
+            except KeyboardInterrupt:
+                break
+            except Exception as e:
+                self.log(f"Error: {e}")
+                break
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit(1)
+
+    p_id = sys.argv[1]
+    f_name = sys.argv[2]
+
+    try:
+        with open(f_name, 'r') as f:
+            n_procs = int(f.readline().strip())
+    except Exception:
+        sys.exit(1)
+
+    process = BacharProcess(p_id, n_procs, f_name)
+    process.run()

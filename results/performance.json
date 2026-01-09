@@ -1,0 +1,452 @@
+[
+  {
+    "algo": "raft",
+    "n": 4,
+    "mean_ms": 1.205809333138556,
+    "std_ms": 0.07057619781947057,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 4,
+    "mean_ms": 10.269304667114435,
+    "std_ms": 2.7109266436187958,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 6,
+    "mean_ms": 1.5209746658608008,
+    "std_ms": 0.1806209306737543,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 6,
+    "mean_ms": 11.749845999778094,
+    "std_ms": 2.6594515485456998,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 8,
+    "mean_ms": 1.6102853332995437,
+    "std_ms": 0.1029086539265367,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 8,
+    "mean_ms": 16.8046746669764,
+    "std_ms": 0.5072885891878375,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 10,
+    "mean_ms": 1.1969916668022051,
+    "std_ms": 0.47069562470495985,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 10,
+    "mean_ms": 14.41103499989064,
+    "std_ms": 3.5412697029379303,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 12,
+    "mean_ms": 2.43316033326361,
+    "std_ms": 0.2437858590811332,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 12,
+    "mean_ms": 14.284639333103163,
+    "std_ms": 6.60294459662319,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 14,
+    "mean_ms": 2.920183332510836,
+    "std_ms": 0.09194798341323013,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 14,
+    "mean_ms": 15.52818533309619,
+    "std_ms": 7.164986529926478,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 16,
+    "mean_ms": 3.032101667486131,
+    "std_ms": 0.3670759270786711,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 16,
+    "mean_ms": 20.779085333439678,
+    "std_ms": 0.9564662623855403,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 18,
+    "mean_ms": 2.9721359993952015,
+    "std_ms": 0.17798599210220153,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 18,
+    "mean_ms": 21.045829333161237,
+    "std_ms": 1.3621866616402578,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 20,
+    "mean_ms": 3.1040120011311956,
+    "std_ms": 1.1988706443134838,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 20,
+    "mean_ms": 28.46895433200795,
+    "std_ms": 24.64139750813071,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 25,
+    "mean_ms": 4.804585333962071,
+    "std_ms": 0.0279064294062424,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 25,
+    "mean_ms": 10.127624500455568,
+    "std_ms": 0.33092550074798055,
+    "runs_ok": 2,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 30,
+    "mean_ms": 4.582841665978776,
+    "std_ms": 1.028126949094678,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 30,
+    "mean_ms": 12.790296665722659,
+    "std_ms": 2.2297283594878445,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 35,
+    "mean_ms": 5.772411333358225,
+    "std_ms": 0.5320222926661035,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 35,
+    "mean_ms": 19.776028332368394,
+    "std_ms": 4.178787938850764,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 40,
+    "mean_ms": 6.458342667125787,
+    "std_ms": 0.6963009672611987,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 40,
+    "mean_ms": 16.700209000191535,
+    "std_ms": 1.4190269994287519,
+    "runs_ok": 2,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 45,
+    "mean_ms": 5.875184667578044,
+    "std_ms": 0.6859724452260564,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 45,
+    "mean_ms": 27.849604997754795,
+    "std_ms": 0.0,
+    "runs_ok": 1,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 50,
+    "mean_ms": 6.452377335032604,
+    "std_ms": 1.4738592346119712,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 50,
+    "mean_ms": 28.703929998300737,
+    "std_ms": 0.0,
+    "runs_ok": 1,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "raft",
+    "n": 55,
+    "mean_ms": 6.799778000640799,
+    "std_ms": 3.7647929984814255,
+    "runs_ok": 2,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 55,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 60,
+    "mean_ms": 4.9451300013364135,
+    "std_ms": 1.0446033379615696,
+    "runs_ok": 3,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 60,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 65,
+    "mean_ms": 16.62343450152548,
+    "std_ms": 12.018991499644471,
+    "runs_ok": 2,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 65,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 70,
+    "mean_ms": 44.066561000363436,
+    "std_ms": 0.0,
+    "runs_ok": 1,
+    "runs_total": 3,
+    "source": "latency.txt"
+  },
+  {
+    "algo": "bracha",
+    "n": 70,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 75,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 75,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 80,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 80,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 85,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 85,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 90,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 90,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 95,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 95,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "raft",
+    "n": 100,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  },
+  {
+    "algo": "bracha",
+    "n": 100,
+    "mean_ms": null,
+    "std_ms": null,
+    "runs_ok": 0,
+    "runs_total": 3,
+    "source": null
+  }
+]

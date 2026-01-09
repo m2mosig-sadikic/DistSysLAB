@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+
+import sys
+import socket
+import threading
+import time
+import os
+from typing import List, Tuple, Dict, Set
+
+HOST = '127.0.0.1'
+PORT_BASE = 30000
+
+class Process:
+    def __init__(self, pid: int, filename: str):
+        self.pid = pid
+        self.filename = filename
+
+        self.N = 0
+        self.bcast_instructions: List[Tuple[str, int]] = []
+        self._parse_file()
+
+        self.state_lock = threading.Lock()
+        self.delivered_event = threading.Event()
+        self.delivered_messages: Set[str] = set()
+
+        # Permet au leader d'attendre que la majorité ait livré le msg courant
+        self.msg_committed_event = threading.Event()
+
+        # Raft
+        self.ack_count = 0
+        self.majority = (self.N // 2) + 1
+        self.raft_msg_sent_by_leader = ""
+
+        # Reseau
+        self.server_socket = None
+        self.sockets_to_write: Dict[int, socket.socket] = {}
+        self.incoming_connections_ready = threading.Event()
+        self.running = True
+
+        # Latence
+        self._latency_t0 = None
+        self._latency_rows = []
+
+
+    def _parse_file(self):
+        with open(self.filename, 'r') as f:
+            lines = f.readlines()
+        self.N = int(lines[0].strip())
+        for line in lines[1:]:
+            parts = line.strip().split()
+            if parts and parts[0] == "BCAST":
+                self.bcast_instructions.append((parts[1], int(parts[2])))
+
+    def deliver(self, msg: str):
+        with self.state_lock:
+            if msg in self.delivered_messages:
+                return False
+            self.delivered_messages.add(msg)
+
+        print(f"[Process {self.pid}] DELIVERED {msg}", flush=True)
+        return True
+
+    def process_message_data(self, line: str):
+        try:
+            line = line.strip()
+            if not line: return
+            parts = line.split(':')
+            if len(parts) < 4: return
+            algo, msg_type, msg, sender = parts[0], parts[1], parts[2], parts[3]
+            sender_pid = int(sender)
+
+            if algo == "RAFT":
+                self.handle_raft(msg_type, msg, sender_pid)
+        except ValueError:
+            pass
+
+    def handle_raft(self, msg_type: str, msg: str, sender_pid: int):
+        # PROPOSE
+        if msg_type == "PROPOSE" and self.pid != 0:
+            self._send_message(0, f"RAFT:ACK:{msg}:{self.pid}\n")
+
+        # ACK (leader only)
+        elif msg_type == "ACK" and self.pid == 0:
+            with self.state_lock:
+                if msg != self.raft_msg_sent_by_leader:
+                    return
+                self.ack_count += 1
+                if self.ack_count < self.majority:
+                    return
+                msg_to_deliver = self.raft_msg_sent_by_leader
+
+            # Majority reached
+            # latency stop
+            if self._latency_t0 is not None:
+                latency_ms = (time.perf_counter() - self._latency_t0) * 1000.0
+                self._latency_rows.append((msg_to_deliver, latency_ms))
+                try:
+                    with open("latency.txt", "w") as f:
+                        f.write("msg,latency_ms\n")
+                        for m, l in self._latency_rows:
+                            f.write(f"{m},{l}\n")
+                except:
+                    pass
+
+            self.deliver(msg_to_deliver)
+            self.broadcast(f"RAFT:COMMIT:{msg_to_deliver}:{self.pid}\n")
+            # Signaler que la majorité a livré ce message
+            self.msg_committed_event.set()
+
+        # COMMIT
+        elif msg_type == "COMMIT":
+            self.deliver(msg)
+
+    def run_leader(self, algo: str):
+        targets = list(range(self.N))
+        idx = 0
+
+        for msg, count in self.bcast_instructions:
+            self.msg_committed_event.clear()
+            target_pids = targets[idx:idx + count]
+
+            with self.state_lock:
+                self.raft_msg_sent_by_leader = msg
+                self.ack_count = 1
+    
+            #starting latency timer
+            self._latency_t0 = time.perf_counter()
+
+            for pid in target_pids:
+                if pid == self.pid:
+                    self.process_message_data(f"RAFT:PROPOSE:{msg}:{self.pid}\n")
+                else:
+                    self._send_message(pid, f"RAFT:PROPOSE:{msg}:{self.pid}\n")
+
+            # Attendre que la majorité ait livré le message avant de passer au suivant
+            self.msg_committed_event.wait(timeout=2.0)
+            idx += count
+
+    def setup_networking(self):
+        self.server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.server_socket.bind((HOST, PORT_BASE + self.pid))
+        self.server_socket.listen(self.N)
+        threading.Thread(target=self.accept_connections, daemon=True).start()
+
+        for other_pid in range(self.N):
+            if other_pid == self.pid:
+                continue
+            while self.running:
+                try:
+                    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    s.connect((HOST, PORT_BASE + other_pid))
+                    self.sockets_to_write[other_pid] = s
+                    break
+                except ConnectionRefusedError:
+                    time.sleep(0.01)
+
+        self.incoming_connections_ready.wait()
+
+    def accept_connections(self):
+        try:
+            for _ in range(self.N - 1):
+                conn, _ = self.server_socket.accept()
+                threading.Thread(
+                    target=self.handle_receive, args=(conn,), daemon=True
+                ).start()
+            self.incoming_connections_ready.set()
+        except OSError:
+            pass
+
+    def handle_receive(self, conn: socket.socket):
+        try:
+            with conn.makefile('r') as f:
+                for line in f:
+                    if not self.running:
+                        break
+                    self.process_message_data(line)
+        finally:
+            conn.close()
+
+    def _send_message(self, target_pid: int, message: str):
+        try:
+            self.sockets_to_write[target_pid].sendall(message.encode())
+        except Exception:
+            pass
+
+    def broadcast(self, message: str):
+        for pid in self.sockets_to_write:
+            self._send_message(pid, message)
+
+    def cleanup(self):
+        if not self.running: return
+        self.running = False
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.connect((HOST, PORT_BASE + self.pid))
+        except Exception: pass
+        if self.server_socket: self.server_socket.close()
+        for s in self.sockets_to_write.values(): s.close()
+
+    def run(self):
+        try:
+            self.setup_networking()
+            time.sleep(0.25)
+
+            algo = os.getenv("ALGO", "raft").lower()
+            if self.pid == 0:
+                self.run_leader(algo)
+
+            self.delivered_event.wait(timeout=3.0)
+
+        finally:
+            self.cleanup()
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print(f"Usage: {sys.argv[0]} <pid> <file>", file=sys.stderr)
+        sys.exit(1)
+    Process(int(sys.argv[1]), sys.argv[2]).run()

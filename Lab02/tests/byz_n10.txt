@@ -1,0 +1,3 @@
+10
+BCAST 1 6
+BCAST 2 4
